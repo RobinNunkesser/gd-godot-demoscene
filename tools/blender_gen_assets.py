@@ -8,48 +8,20 @@ Generates detailed, UV-unwrapped, beveled 3D meshes in assets/models/:
 """
 
 import math
+import sys
 from pathlib import Path
 import bpy
 import bmesh
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "assets" / "models"
+ROOT = Path(__file__).resolve().parent.parent
+_PKG_ROOT = ROOT.parents[4] / "packages" / "godot" / "godot-asset-pipeline"
+if _PKG_ROOT.is_dir() and str(_PKG_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PKG_ROOT))
+
+from godot_asset_pipeline.blender import add_bevel, clear_scene, create_material, export_glb, smart_uv  # noqa: E402
+
+MODELS_DIR = ROOT / "assets" / "models"
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def clear_scene() -> None:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-
-
-def smart_uv(obj) -> None:
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
-    bpy.ops.object.mode_set(mode="OBJECT")
-
-
-def add_bevel(obj, width: float = 0.03, segments: int = 2) -> None:
-    mod = obj.modifiers.new(name="Bevel", type="BEVEL")
-    mod.width = width
-    mod.segments = segments
-    mod.limit_method = "ANGLE"
-
-
-def create_material(name: str, color: tuple, metallic: float = 0.7, roughness: float = 0.25, emission: tuple = None):
-    mat = bpy.data.materials.new(name=name)
-    mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    if bsdf:
-        bsdf.inputs["Base Color"].default_value = color
-        bsdf.inputs["Metallic"].default_value = metallic
-        bsdf.inputs["Roughness"].default_value = roughness
-        if emission is not None:
-            if "Emission Color" in bsdf.inputs:
-                bsdf.inputs["Emission Color"].default_value = emission
-                bsdf.inputs["Emission Strength"].default_value = 2.5
-            elif "Emission" in bsdf.inputs:
-                bsdf.inputs["Emission"].default_value = emission
-    return mat
 
 
 def build_viper_ship() -> None:
@@ -57,7 +29,7 @@ def build_viper_ship() -> None:
 
     mat_hull = create_material("Hull", (0.18, 0.78, 0.95, 1.0), metallic=0.8, roughness=0.22)
     mat_canopy = create_material("Canopy", (0.05, 0.12, 0.25, 1.0), metallic=0.95, roughness=0.08)
-    mat_thruster = create_material("Thruster", (1.0, 0.25, 0.6, 1.0), metallic=0.2, roughness=0.3, emission=(1.0, 0.25, 0.6, 1.0))
+    mat_thruster = create_material("Thruster", (1.0, 0.25, 0.6, 1.0), metallic=0.2, roughness=0.3, emission=(1.0, 0.25, 0.6, 1.0), emission_strength=2.5)
 
     parts = []
 
@@ -118,11 +90,7 @@ def build_viper_ship() -> None:
     for obj in parts:
         smart_uv(obj)
 
-    bpy.ops.export_scene.gltf(
-        filepath=str(MODELS_DIR / "viper_ship.glb"),
-        export_format="GLB",
-        export_apply=True,
-    )
+    export_glb(MODELS_DIR / "viper_ship.glb")
 
 
 def build_boing_icosahedron() -> None:
@@ -136,11 +104,7 @@ def build_boing_icosahedron() -> None:
     add_bevel(ico, 0.02, 1)
     smart_uv(ico)
 
-    bpy.ops.export_scene.gltf(
-        filepath=str(MODELS_DIR / "boing_icosahedron.glb"),
-        export_format="GLB",
-        export_apply=True,
-    )
+    export_glb(MODELS_DIR / "boing_icosahedron.glb")
 
 
 if __name__ == "__main__":
