@@ -28,11 +28,11 @@ SPRITES_DIR = ASSETS / "sprites"
 TEXTURES_DIR = ASSETS / "textures"
 MODELS_DIR = ASSETS / "models"
 
-_PKG_ROOT = ROOT.parents[4] / "packages" / "godot" / "godot-asset-pipeline"
+_PKG_ROOT = ROOT.parents[4] / "packages" / "python" / "pypi-agentic-asset-pipeline"
 if _PKG_ROOT.is_dir() and str(_PKG_ROOT) not in sys.path:
     sys.path.insert(0, str(_PKG_ROOT))
 
-from godot_asset_pipeline import find_soundfont, normalize_wav
+from agentic_asset_pipeline import find_soundfont, normalize_wav
 
 for d in (AUDIO_DIR, SPRITES_DIR, TEXTURES_DIR, MODELS_DIR):
     d.mkdir(parents=True, exist_ok=True)

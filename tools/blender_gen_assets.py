@@ -14,11 +14,11 @@ import bpy
 import bmesh
 
 ROOT = Path(__file__).resolve().parent.parent
-_PKG_ROOT = ROOT.parents[4] / "packages" / "godot" / "godot-asset-pipeline"
+_PKG_ROOT = ROOT.parents[4] / "packages" / "python" / "pypi-agentic-asset-pipeline"
 if _PKG_ROOT.is_dir() and str(_PKG_ROOT) not in sys.path:
     sys.path.insert(0, str(_PKG_ROOT))
 
-from godot_asset_pipeline.blender import add_bevel, clear_scene, create_material, export_glb, smart_uv  # noqa: E402
+from agentic_asset_pipeline.blender import add_bevel, clear_scene, create_material, export_glb, smart_uv  # noqa: E402
 
 MODELS_DIR = ROOT / "assets" / "models"
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
